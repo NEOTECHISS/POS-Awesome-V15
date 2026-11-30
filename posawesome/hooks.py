@@ -22,7 +22,13 @@ required_apps = ["erpnext"]
 # POS assets are loaded on-demand from the POS page bootstrap so the Desk shell
 # does not retain stale bundles across bench builds.
 app_include_js = []
-app_include_css = []
+app_include_css = ["/assets/posawesome/css/posawesome.css"]
+
+# Frappe's standalone /printview template does not load app_include_css or
+# web_include_css. The pdf_body_html hook is used by printview (and PDF
+# generation), so append the POS Awesome stylesheet there with media="screen".
+# See posawesome/printview.py.
+pdf_body_html = "posawesome.posawesome.printview.pdf_body_html"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/posawesome/css/posawesome.css"
@@ -109,6 +115,7 @@ doc_events = {
         "on_trash": "posawesome.posawesome.api.item_processing.alternates.clear_alternate_item_caches",
     },
     "Sales Invoice": {
+        "before_validate": "posawesome.posawesome.api.invoice_processing.pos_defaults.apply_pos_invoice_defaults",
         "validate": "posawesome.posawesome.api.invoice.validate",
         "before_save": "posawesome.posawesome.api.payment_currency.preserve_multi_currency_payment_amounts",
         "before_submit": "posawesome.posawesome.api.invoice.before_submit",
@@ -116,6 +123,7 @@ doc_events = {
         "on_cancel": "posawesome.posawesome.api.invoice.on_cancel",
     },
     "POS Invoice": {
+        "before_validate": "posawesome.posawesome.api.invoice_processing.pos_defaults.apply_pos_invoice_defaults",
         "validate": "posawesome.posawesome.api.invoice.validate",
         "before_save": "posawesome.posawesome.api.payment_currency.preserve_multi_currency_payment_amounts",
         "before_submit": "posawesome.posawesome.api.invoice.before_submit",
@@ -412,6 +420,13 @@ fixtures = [
                     "POS Invoice-posa_below_cost_override_by",
                     "POS Invoice-posa_below_cost_override_reason",
                     "POS Invoice-posa_below_cost_override_details",
+                    "Customer-posa_cost_center",
+                    "Customer Group-posa_cost_center",
+                    "POS Profile-posa_section_invoice_defaults",
+                    "POS Profile-posa_invoice_field_defaults",
+                    "POS Profile-posa_ignore_mandatory_fields",
+                    "POS Profile-posa_section_terminal_security",
+                    "POS Profile-posa_enable_cashier_pin",
                     "User-posa_pos_pin",
                 ),
             ]

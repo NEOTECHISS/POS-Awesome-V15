@@ -310,6 +310,7 @@ import { useToastStore } from "../../../stores/toastStore";
 import { storeToRefs } from "pinia";
 import { useCustomerDisplayPublisher } from "../../../composables/pos/shared/useCustomerDisplayPublisher";
 import { isCounterGridTemplate } from "../../../utils/posUiTemplate";
+import { resolveCurrencySymbol } from "../../../utils/currencySymbol";
 import { collectUnavailableCartItems } from "../../../utils/alternateCart";
 import { shouldRedirectPosTabToItemSearch } from "../../../utils/keyboardNavigation";
 import { shouldFocusCartQtyAfterItemAdd } from "../../../utils/cartFocusSettings";
@@ -401,11 +402,7 @@ export default {
 				maximumFractionDigits: value % 1 === 0 ? 0 : 2,
 			}).format(Number(value || 0));
 		const getCurrencySymbol = (currency) => {
-			const resolver = window.get_currency_symbol || globalThis.get_currency_symbol;
-			if (typeof resolver === "function") {
-				return resolver(currency || activeCurrency.value || "") || "";
-			}
-			return currency ? `${currency} ` : "";
+			return resolveCurrencySymbol(currency || activeCurrency.value || "");
 		};
 		const formattedCartTotal = computed(() => {
 			const symbol = getCurrencySymbol(activeCurrency.value);
@@ -1219,7 +1216,7 @@ export default {
 		transform 0.18s ease;
 }
 
-.mobile-pos-dock__item span {
+.mobile-pos-dock__item > span:not(.mobile-pos-dock__pill) {
 	display: block;
 	width: 100%;
 	min-width: 0;
@@ -1270,6 +1267,10 @@ export default {
 	position: absolute;
 	top: 4px;
 	right: 10px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
 	min-width: 18px;
 	height: 18px;
 	padding: 0 5px;
@@ -1277,7 +1278,8 @@ export default {
 	background: rgb(var(--v-theme-primary));
 	color: #fff;
 	font-size: 0.68rem;
-	line-height: 18px;
+	line-height: 1;
+	white-space: nowrap;
 	text-align: center;
 }
 
