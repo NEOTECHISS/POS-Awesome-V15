@@ -33,7 +33,6 @@ export * from "./writeQueue";
 export * from "./stock";
 export * from "./invoices";
 export * from "./invoiceOutbox";
-export * from "./invoiceRecovery";
 export * from "./customers";
 export * from "./payments";
 export * from "./cash_movements";

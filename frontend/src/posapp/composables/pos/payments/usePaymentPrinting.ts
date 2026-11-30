@@ -14,7 +14,6 @@ import {
 } from "../../../services/documentPrint";
 import { isOffline } from "../../../../offline/index";
 import { resolvePaymentPrintDoctype } from "../../../utils/paymentPrintDoctype";
-import { printLocalReceipt } from "../../../services/offlineReceiptPrint";
 import {
 	isExchangeReceiptDocument,
 	printExchangeReceipt,
@@ -89,7 +88,14 @@ export function usePaymentPrinting(options: PaymentPrintingOptions) {
 	};
 
 	const printOfflineInvoice = async (invoice: any) => {
-		await printLocalReceipt(invoice, unref(posProfile));
+		if (!invoice) return;
+		const html = await renderOfflineInvoiceHTML(invoice);
+		const win = window.open("", "_blank");
+		if (!win) return;
+		win.document.write(html);
+		win.document.close();
+		win.focus();
+		win.print();
 	};
 
 	const loadPrintPage = async (input: { doc?: any; doctype?: string; name?: string } = {}) => {

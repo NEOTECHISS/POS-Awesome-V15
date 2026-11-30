@@ -12,7 +12,7 @@ type UseCustomerReadinessOptions = {
 	isOnline: () => boolean;
 	isManualOffline: () => boolean;
 	setProfile: (_profile: CustomerProfile | null) => void;
-	load: (localOnly?: boolean) => Promise<void>;
+	load: () => Promise<void>;
 	isReady?: () => boolean;
 	onProfileReady?: (_profile: CustomerProfile) => void | Promise<void>;
 	ensureCustomersReady?: typeof defaultEnsureCustomersReady;
@@ -27,8 +27,8 @@ export function useCustomerReadiness(options: UseCustomerReadinessOptions) {
 			return;
 		}
 		stopWatcher = watch(
-			[options.profile, options.isOnline, options.isManualOffline],
-			([newProfile, online, manualOffline]) => {
+			options.profile,
+			(newProfile) => {
 				if (!newProfile?.name) {
 					return;
 				}
@@ -41,13 +41,11 @@ export function useCustomerReadiness(options: UseCustomerReadinessOptions) {
 					options.ensureCustomersReady || defaultEnsureCustomersReady
 				)({
 					profile: newProfile,
-					online,
-					manualOffline,
+					online: options.isOnline(),
+					manualOffline: options.isManualOffline(),
 					setProfile: options.setProfile,
 					load: options.load,
 					isReady: options.isReady,
-				}).catch((error) => {
-					console.warn("Unable to load the POS customer database", error);
 				});
 			},
 			{ deep: true, immediate: true },

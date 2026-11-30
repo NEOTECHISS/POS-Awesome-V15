@@ -85,7 +85,7 @@ export async function syncStockResource(
 
 	const changedRows = extractChangedStockRows(response);
 	if (changedRows.length) {
-		updateLocalStockCache(changedRows, args.posProfile);
+		updateLocalStockCache(changedRows);
 	}
 
 	const deletedItemCodes = extractDeletedStockCodes(response);

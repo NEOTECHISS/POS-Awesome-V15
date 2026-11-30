@@ -1,5 +1,4 @@
 import { resolveReturnDefaultAmount } from "../../../utils/paymentInitialization";
-import { requestSafeRefresh } from "../../../services/safeRefresh";
 
 const isAltOnly = (event: KeyboardEvent) =>
 	event.altKey && !event.ctrlKey && !event.metaKey;
@@ -395,7 +394,8 @@ const invoiceShortcuts: Record<string, unknown> & ThisType<InvoiceShortcutsVm> =
 
 			if (key === "Home") {
 				consumeEvent(event);
-				requestSafeRefresh({ action: () => { frappe.set_route("/"); location.reload(); } });
+				frappe.set_route("/");
+				location.reload();
 				return;
 			}
 

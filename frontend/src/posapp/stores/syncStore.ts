@@ -21,7 +21,6 @@ import {
 	getInvoiceOutboxMode,
 	getPendingInvoiceOutboxCount,
 	getPendingOfflineInvoiceCount,
-	getPendingInvoiceRecoveryCount,
 	syncOfflineInvoices,
 	isOffline,
 } from "../../offline/index";
@@ -35,8 +34,12 @@ export const useSyncStore = defineStore("sync", {
 	actions: {
 		async updatePendingCount() {
 			try {
-				this.pendingInvoicesCount =
-					await getPendingInvoiceRecoveryCount();
+				const legacyCount = await getPendingOfflineInvoiceCount();
+				const outboxCount =
+					getInvoiceOutboxMode() === "off"
+						? legacyCount
+						: await getPendingInvoiceOutboxCount();
+				this.pendingInvoicesCount = outboxCount;
 			} catch (error) {
 				console.error("Failed to update pending invoices count", error);
 			}

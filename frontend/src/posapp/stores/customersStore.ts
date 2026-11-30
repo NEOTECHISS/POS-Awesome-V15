@@ -338,22 +338,17 @@ export const useCustomersStore = defineStore("customers", () => {
 		});
 	}
 
-	async function ensureCustomerScopeIsolation(localOnly: boolean) {
+	async function ensureCustomerScopeIsolation() {
 		const currentScope =
 			customerProfileScope.value ||
 			getCustomerProfileScope(posProfile.value);
 		if (!currentScope) {
-			return true;
+			return;
 		}
 
 		const storedScope = getStoredCustomerScope();
 		if (storedScope === currentScope) {
-			return true;
-		}
-
-		if (localOnly) {
-			resetPagination();
-			return false;
+			return;
 		}
 
 		await clearCustomerStorage();
@@ -367,7 +362,6 @@ export const useCustomersStore = defineStore("customers", () => {
 		nextCustomerStart.value = null;
 		nextCustomerOffset.value = 0;
 		syncBootstrapCustomerReadiness(0);
-		return true;
 	}
 
 	async function fetchServerCustomerMatches(
@@ -471,8 +465,6 @@ export const useCustomersStore = defineStore("customers", () => {
 
 		try {
 			await ensureDatabase();
-			const scope = customerProfileScope.value;
-			if (scope && getStoredCustomerScope() !== scope) return 0;
 			let results: CustomerSummary[];
 			const isMobileSearch =
 				isCustomerMobileSearchTerm(requestedTerm) &&
@@ -854,16 +846,12 @@ export const useCustomersStore = defineStore("customers", () => {
 		}
 	}
 
-	async function load_customer_names_internal(localOnly = false) {
+	async function load_customer_names_internal() {
 		if (!posProfile.value) {
 			console.debug("Customer fetch skipped: POS Profile not ready");
 			return;
 		}
-		const offlineLoad = localOnly || isOffline();
-		if (!(await ensureCustomerScopeIsolation(offlineLoad))) {
-			customersLoaded.value = true;
-			return;
-		}
+		await ensureCustomerScopeIsolation();
 		const serializedProfile = getSerializedProfile(posProfile.value);
 		if (!serializedProfile) {
 			return;
@@ -877,16 +865,10 @@ export const useCustomersStore = defineStore("customers", () => {
 		if (localCount > 0) {
 			customersLoaded.value = true;
 			await searchCustomers(searchTerm.value);
-			if (!offlineLoad) await verifyServerCustomerCount();
+			await verifyServerCustomerCount();
 			if (!nextCustomerStart.value) {
 				logFinalLoadedCustomerCount();
 			}
-			return;
-		}
-
-		if (offlineLoad || isOffline()) {
-			await searchCustomers(searchTerm.value);
-			customersLoaded.value = true;
 			return;
 		}
 
@@ -960,13 +942,13 @@ export const useCustomersStore = defineStore("customers", () => {
 		}
 	}
 
-	async function get_customer_names(localOnly = false) {
+	async function get_customer_names() {
 		if (customerFetchPromise) {
 			return customerFetchPromise;
 		}
 
 		resetCustomerLoadLogState();
-		customerFetchPromise = load_customer_names_internal(localOnly).finally(() => {
+		customerFetchPromise = load_customer_names_internal().finally(() => {
 			customerFetchPromise = null;
 		});
 		return customerFetchPromise;

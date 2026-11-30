@@ -4,10 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowMount } from "@vue/test-utils";
 
 const offlineMocks = vi.hoisted(() => ({
-	getInvoiceRecoveryRows: vi.fn(),
-	retryInvoiceRecovery: vi.fn(),
-	reconcileRecoveryInvoice: vi.fn(),
-	deleteUnsentRecoveryInvoice: vi.fn(async () => undefined),
+	getOfflineInvoices: vi.fn(),
+	deleteOfflineInvoice: vi.fn(async () => undefined),
 	getPendingOfflineInvoiceCount: vi.fn(() => 0),
 }));
 
@@ -17,7 +15,7 @@ import OfflineInvoicesDialog from "../src/posapp/components/OfflineInvoices.vue"
 
 describe("OfflineInvoicesDialog queue refresh", () => {
 	beforeEach(() => {
-		offlineMocks.getInvoiceRecoveryRows.mockReset();
+		offlineMocks.getOfflineInvoices.mockReset();
 		vi.stubGlobal("__", (value: string) => value);
 		(window as any).get_currency_symbol = () => "Rs";
 	});
@@ -28,7 +26,7 @@ describe("OfflineInvoicesDialog queue refresh", () => {
 	});
 
 	it("reloads the visible list when the shared pending count changes after sync", async () => {
-		offlineMocks.getInvoiceRecoveryRows
+		offlineMocks.getOfflineInvoices
 			.mockReturnValueOnce([
 				{
 					invoice: {
@@ -48,9 +46,9 @@ describe("OfflineInvoicesDialog queue refresh", () => {
 		});
 
 		await wrapper.setProps({ modelValue: true });
-		expect(offlineMocks.getInvoiceRecoveryRows).toHaveBeenCalledTimes(1);
+		expect(offlineMocks.getOfflineInvoices).toHaveBeenCalledTimes(1);
 
 		await wrapper.setProps({ pendingCount: 0 });
-		expect(offlineMocks.getInvoiceRecoveryRows).toHaveBeenCalledTimes(2);
+		expect(offlineMocks.getOfflineInvoices).toHaveBeenCalledTimes(2);
 	});
 });
