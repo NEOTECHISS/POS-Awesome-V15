@@ -17,7 +17,7 @@ objects so they can be used in both component code and unit tests.
 
 > **formatBootstrapWarning**(`code`, `translate?`): `string`
 
-Defined in: [posapp/utils/bootstrapWarnings.ts:24](https://github.com/NEOTECHISS/POS-Awesome-V15/blob/89ae16d872e90727086b2550d7ca97958c9c4aa4/frontend/src/posapp/utils/bootstrapWarnings.ts#L24)
+Defined in: [posapp/utils/bootstrapWarnings.ts:24](https://github.com/NEOTECHISS/POS-Awesome-V15/blob/f4cddf329ee4a506bdd7e575efcd4c3df5f8c889/frontend/src/posapp/utils/bootstrapWarnings.ts#L24)
 
 Maps a prerequisite warning code to a translated human-readable message.
 
@@ -52,7 +52,7 @@ Translated user-facing message string.
 
 > **shouldShowBootstrapBanner**(`status`): `boolean`
 
-Defined in: [posapp/utils/bootstrapWarnings.ts:106](https://github.com/NEOTECHISS/POS-Awesome-V15/blob/89ae16d872e90727086b2550d7ca97958c9c4aa4/frontend/src/posapp/utils/bootstrapWarnings.ts#L106)
+Defined in: [posapp/utils/bootstrapWarnings.ts:106](https://github.com/NEOTECHISS/POS-Awesome-V15/blob/f4cddf329ee4a506bdd7e575efcd4c3df5f8c889/frontend/src/posapp/utils/bootstrapWarnings.ts#L106)
 
 Returns `true` when the persisted bootstrap status warrants showing the offline warning
 banner in the navbar.
