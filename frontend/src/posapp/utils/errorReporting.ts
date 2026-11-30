@@ -137,17 +137,29 @@ export function isBenignGlobalError(
 	error: unknown,
 	message?: string,
 	filename?: string,
+	stack?: string,
 ): boolean {
 	const normalizedMessage = clip(
 		message || getErrorMessage(error),
 		500,
 	).toLowerCase();
 	const normalizedFilename = clip(filename || "", 500).toLowerCase();
+	// Production serves the minified Frappe desk bundle (desk.bundle.<hash>.js),
+	// so the legacy Shortcut block resize error has neither "remove_last_divider"
+	// in its message nor "shortcut.js" in its filename. Match the stack as well so
+	// this known-benign error keeps being suppressed outside developer_mode.
+	const normalizedStack = clip(
+		stack || getErrorStack(error) || "",
+		8000,
+	).toLowerCase();
 
 	return (
 		normalizedMessage.includes("remove_last_divider") ||
+		normalizedFilename.includes("remove_last_divider") ||
+		normalizedStack.includes("remove_last_divider") ||
 		(normalizedMessage.includes("offsetwidth") &&
-			normalizedFilename.includes("shortcut.js"))
+			(normalizedFilename.includes("shortcut.js") ||
+				normalizedStack.includes("shortcut.js")))
 	);
 }
 
@@ -160,6 +172,7 @@ function reportGlobalError(
 			undefined,
 			payloadData.message,
 			payloadData.filename,
+			payloadData.stack,
 		)
 	) {
 		return;
